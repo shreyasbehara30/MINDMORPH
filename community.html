@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindMorph - Community Hub</title>
+    
+    <!-- Theme Initialization - Must load first -->
+    <script src="js/theme-init.js"></script>
+    
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/website.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="community-page">
+    <!-- Background Elements -->
+    <div class="bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="community-nav">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-brain"></i>
+                <span>MindMorph</span>
+            </div>
+            <div class="nav-links">
+                <a href="home.html" class="nav-link" title="Home">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="chat.html" class="nav-link" title="AI Chat">
+                    <i class="fas fa-comments"></i>
+                    <span>Chat</span>
+                </a>
+                <a href="progress.html" class="nav-link" title="Progress">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Progress</span>
+                </a>
+                <a href="tasks.html" class="nav-link" title="Tasks">
+                    <i class="fas fa-tasks"></i>
+                    <span>Tasks</span>
+                </a>
+                <a href="community.html" class="nav-link active" title="Community">
+                    <i class="fas fa-users"></i>
+                    <span>Community</span>
+                </a>
+                <a href="profile.html" class="nav-link" title="Profile">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="theme-toggle" title="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </button>
+                <div class="user-avatar">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop&crop=face" alt="User">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="community-hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">
+                    <span class="gradient-text">Community Hub</span>
+                </h1>
+                <p class="hero-subtitle">Connect, share, and grow together on your mindset transformation journey</p>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <span class="stat-number">2.4k</span>
+                        <span class="stat-label">Active Members</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">156</span>
+                        <span class="stat-label">Posts Today</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">89%</span>
+                        <span class="stat-label">Positive Feedback</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-card card-1">
+                    <i class="fas fa-heart"></i>
+                    <span>Supportive</span>
+                </div>
+                <div class="floating-card card-2">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Inspiring</span>
+                </div>
+                <div class="floating-card card-3">
+                    <i class="fas fa-users"></i>
+                    <span>Connected</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="community-main">
+        <div class="container">
+            <div class="community-grid">
+                <!-- Post Creation -->
+                <section class="post-creation-section">
+                    <div class="post-creation-card">
+                        <div class="post-creation-header">
+                            <div class="user-info">
+                                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop&crop=face" alt="Your avatar" class="user-avatar-small">
+                                <span class="username">Share your thoughts...</span>
+                            </div>
+                            <div class="post-type-tabs">
+                                <button class="tab-btn active" data-type="text">
+                                    <i class="fas fa-pen"></i>
+                                    Text
+                                </button>
+                                <button class="tab-btn" data-type="question">
+                                    <i class="fas fa-question-circle"></i>
+                                    Question
+                                </button>
+                                <button class="tab-btn" data-type="tip">
+                                    <i class="fas fa-lightbulb"></i>
+                                    Tip
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <form class="post-form" id="postForm">
+                            <div class="form-group">
+                                <textarea 
+                                    id="postContent" 
+                                    class="post-textarea"
+                                    placeholder="What's on your mind? Share your journey, ask questions, or offer support to fellow community members..."
+                                    required
+                                ></textarea>
+                                <div class="textarea-footer">
+                                    <div class="character-count">
+                                        <span id="charCount">0</span>/500
+                                    </div>
+                                    <div class="post-tools">
+                                        <button type="button" class="tool-btn" title="Add emoji">
+                                            <i class="fas fa-smile"></i>
+                                        </button>
+                                        <button type="button" class="tool-btn" title="Mention someone">
+                                            <i class="fas fa-at"></i>
+                                        </button>
+                                        <button type="button" class="tool-btn" title="Add hashtag">
+                                            <i class="fas fa-hashtag"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <div class="action-left">
+                                    <button type="button" class="btn btn-ghost" id="draftBtn">
+                                        <i class="fas fa-save"></i>
+                                        Save Draft
+                                    </button>
+                                    <select class="category-select">
+                                        <option value="">Select Category</option>
+                                        <option value="general">💬 General Discussion</option>
+                                        <option value="motivation">🔥 Motivation</option>
+                                        <option value="success">🎉 Success Stories</option>
+                                        <option value="help">🤝 Need Help</option>
+                                        <option value="tips">💡 Tips & Advice</option>
+                                    </select>
+                                </div>
+                                <div class="action-right">
+                                    <button type="button" class="btn btn-secondary" onclick="clearPost()">
+                                        Clear
+                                    </button>
+                                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                                        <i class="fas fa-paper-plane"></i>
+                                        Share Post
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Community Feed -->
+                <section class="community-feed">
+                    <div class="feed-header">
+                        <h2>Community Feed</h2>
+                        <div class="feed-filters">
+                            <button class="filter-btn active" data-filter="all">All Posts</button>
+                            <button class="filter-btn" data-filter="trending">🔥 Trending</button>
+                            <button class="filter-btn" data-filter="recent">⏰ Recent</button>
+                            <button class="filter-btn" data-filter="following">👥 Following</button>
+                        </div>
+                    </div>
+
+                    <div class="posts-container" id="postsContainer">
+                        <!-- Featured Post -->
+                        <article class="post featured-post">
+                            <div class="post-header">
+                                <div class="post-author">
+                                    <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?w=40&h=40&fit=crop&crop=face" alt="Sarah M." class="author-avatar">
+                                    <div class="author-info">
+                                        <h4 class="author-name">Sarah M.</h4>
+                                        <div class="post-meta">
+                                            <span class="post-badge featured">✨ Featured</span>
+                                            <span class="post-time">2 hours ago</span>
+                                            <span class="post-category">🎉 Success Stories</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="post-menu-btn">
+                                    <i class="fas fa-ellipsis-h"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="post-content">
+                                <h3 class="post-title">6 Months of Mindset Transformation - My Journey</h3>
+                                <p>I wanted to share my incredible journey with this amazing community. Six months ago, I was stuck in negative thought patterns and felt like I couldn't break free. Through the techniques I learned here and the support from all of you, I've completely transformed my mindset. 🌟</p>
+                                <p>Key changes I've experienced:
+                                • Daily gratitude practice (game changer!)
+                                • Reframing negative thoughts automatically
+                                • Increased confidence in challenging situations
+                                • Better relationships with family and friends</p>
+                                <p>Thank you to everyone who supported me along the way. This community is truly special! 💜</p>
+                            </div>
+                            
+                            <div class="post-engagement">
+                                <div class="engagement-stats">
+                                    <span class="stat">❤️ 127 likes</span>
+                                    <span class="stat">💬 23 comments</span>
+                                    <span class="stat">🔄 12 shares</span>
+                                </div>
+                                <div class="engagement-actions">
+                                    <button class="action-btn like-btn">
+                                        <i class="far fa-heart"></i>
+                                        <span>Like</span>
+                                    </button>
+                                    <button class="action-btn comment-btn">
+                                        <i class="far fa-comment"></i>
+                                        <span>Comment</span>
+                                    </button>
+                                    <button class="action-btn share-btn">
+                                        <i class="fas fa-share"></i>
+                                        <span>Share</span>
+                                    </button>
+                                    <button class="action-btn bookmark-btn">
+                                        <i class="far fa-bookmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Regular Posts -->
+                        <article class="post">
+                            <div class="post-header">
+                                <div class="post-author">
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=40&h=40&fit=crop&crop=face" alt="Mike R." class="author-avatar">
+                                    <div class="author-info">
+                                        <h4 class="author-name">Mike R.</h4>
+                                        <div class="post-meta">
+                                            <span class="post-time">4 hours ago</span>
+                                            <span class="post-category">🤝 Need Help</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="post-menu-btn">
+                                    <i class="fas fa-ellipsis-h"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="post-content">
+                                <p>Struggling with imposter syndrome at my new job. Any tips on how to build confidence and stop doubting myself? I know I'm capable, but my mind keeps telling me otherwise. 😔</p>
+                                <div class="post-tags">
+                                    <span class="tag">#impostersyndrome</span>
+                                    <span class="tag">#confidence</span>
+                                    <span class="tag">#mindset</span>
+                                </div>
+                            </div>
+                            
+                            <div class="post-engagement">
+                                <div class="engagement-stats">
+                                    <span class="stat">❤️ 34 likes</span>
+                                    <span class="stat">💬 18 comments</span>
+                                    <span class="stat">🔄 3 shares</span>
+                                </div>
+                                <div class="engagement-actions">
+                                    <button class="action-btn like-btn">
+                                        <i class="far fa-heart"></i>
+                                        <span>Like</span>
+                                    </button>
+                                    <button class="action-btn comment-btn">
+                                        <i class="far fa-comment"></i>
+                                        <span>Comment</span>
+                                    </button>
+                                    <button class="action-btn share-btn">
+                                        <i class="fas fa-share"></i>
+                                        <span>Share</span>
+                                    </button>
+                                    <button class="action-btn bookmark-btn">
+                                        <i class="far fa-bookmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="post">
+                            <div class="post-header">
+                                <div class="post-author">
+                                    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=40&h=40&fit=crop&crop=face" alt="Emma L." class="author-avatar">
+                                    <div class="author-info">
+                                        <h4 class="author-name">Emma L.</h4>
+                                        <div class="post-meta">
+                                            <span class="post-time">6 hours ago</span>
+                                            <span class="post-category">💡 Tips & Advice</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="post-menu-btn">
+                                    <i class="fas fa-ellipsis-h"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="post-content">
+                                <h3 class="post-title">5-Minute Morning Mindset Reset</h3>
+                                <p>Here's my simple but powerful morning routine that sets the tone for a positive day:</p>
+                                <p>🌅 <strong>Minute 1:</strong> Deep breathing (4-7-8 technique)<br>
+                                📝 <strong>Minutes 2-3:</strong> Write 3 things I'm grateful for<br>
+                                🎯 <strong>Minute 4:</strong> Set one positive intention<br>
+                                😊 <strong>Minute 5:</strong> Smile at myself in the mirror</p>
+                                <p>Try it for a week and notice the difference! What's your morning routine?</p>
+                            </div>
+                            
+                            <div class="post-engagement">
+                                <div class="engagement-stats">
+                                    <span class="stat">❤️ 89 likes</span>
+                                    <span class="stat">💬 31 comments</span>
+                                    <span class="stat">🔄 15 shares</span>
+                                </div>
+                                <div class="engagement-actions">
+                                    <button class="action-btn like-btn liked">
+                                        <i class="fas fa-heart"></i>
+                                        <span>Liked</span>
+                                    </button>
+                                    <button class="action-btn comment-btn">
+                                        <i class="far fa-comment"></i>
+                                        <span>Comment</span>
+                                    </button>
+                                    <button class="action-btn share-btn">
+                                        <i class="fas fa-share"></i>
+                                        <span>Share</span>
+                                    </button>
+                                    <button class="action-btn bookmark-btn bookmarked">
+                                        <i class="fas fa-bookmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Load More Button -->
+                    <div class="load-more-container">
+                        <button class="btn btn-outline load-more-btn">
+                            <i class="fas fa-chevron-down"></i>
+                            Load More Posts
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Sidebar for desktop -->
+    <aside class="community-sidebar">
+        <div class="sidebar-content">
+            <div class="trending-topics">
+                <h3>Trending Topics</h3>
+                <div class="topic-list">
+                    <div class="topic-item">
+                        <span class="topic-tag">#mindfulness</span>
+                        <span class="topic-count">234 posts</span>
+                    </div>
+                    <div class="topic-item">
+                        <span class="topic-tag">#gratitude</span>
+                        <span class="topic-count">189 posts</span>
+                    </div>
+                    <div class="topic-item">
+                        <span class="topic-tag">#confidence</span>
+                        <span class="topic-count">156 posts</span>
+                    </div>
+                    <div class="topic-item">
+                        <span class="topic-tag">#success</span>
+                        <span class="topic-count">142 posts</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="community-guidelines">
+                <h3>Community Guidelines</h3>
+                <ul>
+                    <li>🤝 Be respectful and supportive</li>
+                    <li>💬 Share constructive feedback</li>
+                    <li>🔒 Respect privacy</li>
+                    <li>✨ Celebrate successes together</li>
+                </ul>
+            </div>
+        </div>
+    </aside>
+
+    <script type="module">
+        // Import theme manager
+        import './js/theme.js';
+
+        // Enhanced Community Page JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Theme management
+            const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
+            
+            // Load saved theme
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                
+                body.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeIcon(newTheme);
+            });
+
+            function updateThemeIcon(theme) {
+                const icon = themeToggle.querySelector('i');
+                icon.className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+            }
+            // Character counter
+            const textarea = document.getElementById('postContent');
+            const charCount = document.getElementById('charCount');
+            
+            textarea.addEventListener('input', function() {
+                const count = this.value.length;
+                charCount.textContent = count;
+                charCount.parentElement.classList.toggle('over-limit', count > 500);
+            });
+
+            // Auto-resize textarea
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = this.scrollHeight + 'px';
+            });
+
+            // Post type tabs
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const type = this.dataset.type;
+                    updatePlaceholder(type);
+                });
+            });
+
+            function updatePlaceholder(type) {
+                const placeholders = {
+                    text: "What's on your mind? Share your journey, ask questions, or offer support to fellow community members...",
+                    question: "Ask the community for advice, insights, or help with your mindset journey...",
+                    tip: "Share a valuable tip, technique, or insight that has helped you in your growth..."
+                };
+                textarea.placeholder = placeholders[type] || placeholders.text;
+            }
+
+            // Filter buttons
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Post interactions
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.like-btn')) {
+                    e.preventDefault();
+                    const btn = e.target.closest('.like-btn');
+                    btn.classList.toggle('liked');
+                    const icon = btn.querySelector('i');
+                    const text = btn.querySelector('span');
+                    
+                    if (btn.classList.contains('liked')) {
+                        icon.className = 'fas fa-heart';
+                        text.textContent = 'Liked';
+                        btn.style.color = '#ef4444';
+                    } else {
+                        icon.className = 'far fa-heart';
+                        text.textContent = 'Like';
+                        btn.style.color = '';
+                    }
+                }
+
+                if (e.target.closest('.bookmark-btn')) {
+                    e.preventDefault();
+                    const btn = e.target.closest('.bookmark-btn');
+                    btn.classList.toggle('bookmarked');
+                    const icon = btn.querySelector('i');
+                    
+                    if (btn.classList.contains('bookmarked')) {
+                        icon.className = 'fas fa-bookmark';
+                        btn.style.color = '#f59e0b';
+                    } else {
+                        icon.className = 'far fa-bookmark';
+                        btn.style.color = '';
+                    }
+                }
+            });
+
+            // Form submission
+            document.getElementById('postForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const content = textarea.value.trim();
+                const category = document.querySelector('.category-select').value;
+                
+                if (!content) return;
+                
+                const submitBtn = document.getElementById('submitBtn');
+                const originalText = submitBtn.innerHTML;
+                
+                // Show loading state
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Posting...';
+                submitBtn.disabled = true;
+                
+                // Simulate posting (replace with actual Firebase code)
+                setTimeout(() => {
+                    createNewPost(content, category);
+                    
+                    // Reset form
+                    textarea.value = '';
+                    textarea.style.height = 'auto';
+                    charCount.textContent = '0';
+                    document.querySelector('.category-select').value = '';
+                    
+                    // Success state
+                    submitBtn.innerHTML = '<i class="fas fa-check"></i> Posted!';
+                    submitBtn.style.background = 'linear-gradient(135deg, var(--success), #059669)';
+                    
+                    setTimeout(() => {
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.style.background = '';
+                        submitBtn.disabled = false;
+                    }, 2000);
+                }, 1000);
+            });
+
+            function createNewPost(content, category) {
+                const postsContainer = document.getElementById('postsContainer');
+                const newPost = document.createElement('article');
+                newPost.className = 'post new-post';
+                
+                const categoryEmojis = {
+                    general: '💬',
+                    motivation: '🔥',
+                    success: '🎉',
+                    help: '🤝',
+                    tips: '💡'
+                };
+                
+                const categoryNames = {
+                    general: 'General Discussion',
+                    motivation: 'Motivation',
+                    success: 'Success Stories',
+                    help: 'Need Help',
+                    tips: 'Tips & Advice'
+                };
+                
+                newPost.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-author">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop&crop=face" alt="You" class="author-avatar">
+                            <div class="author-info">
+                                <h4 class="author-name">You</h4>
+                                <div class="post-meta">
+                                    <span class="post-time">Just now</span>
+                                    ${category ? `<span class="post-category">${categoryEmojis[category]} ${categoryNames[category]}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <button class="post-menu-btn">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="post-content">
+                        <p>${content.replace(/\n/g, '<br>')}</p>
+                    </div>
+                    
+                    <div class="post-engagement">
+                        <div class="engagement-stats">
+                            <span class="stat">❤️ 0 likes</span>
+                            <span class="stat">💬 0 comments</span>
+                            <span class="stat">🔄 0 shares</span>
+                        </div>
+                        <div class="engagement-actions">
+                            <button class="action-btn like-btn">
+                                <i class="far fa-heart"></i>
+                                <span>Like</span>
+                            </button>
+                            <button class="action-btn comment-btn">
+                                <i class="far fa-comment"></i>
+                                <span>Comment</span>
+                            </button>
+                            <button class="action-btn share-btn">
+                                <i class="fas fa-share"></i>
+                                <span>Share</span>
+                            </button>
+                            <button class="action-btn bookmark-btn">
+                                <i class="far fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                postsContainer.insertBefore(newPost, postsContainer.firstChild);
+                
+                // Scroll to new post
+                newPost.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+
+        function clearPost() {
+            const textarea = document.getElementById('postContent');
+            const charCount = document.getElementById('charCount');
+            const categorySelect = document.querySelector('.category-select');
+            
+            textarea.value = '';
+            textarea.style.height = 'auto';
+            charCount.textContent = '0';
+            categorySelect.value = '';
+            textarea.focus();
+        }
+    </script>
+</body>
+</html>

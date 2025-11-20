@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress Dashboard - MindMorph</title>
+    
+    <!-- Theme Initialization - Must load first -->
+    <script src="js/theme-init.js"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module" src="js/firebase-config.js"></script>
+    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/firestoreService.js"></script>
+    
+    <style>
+        /* ========== VARIABLES & RESET ========== */
+        :root {
+            /* Dark Theme Colors */
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1b3a;
+            --bg-tertiary: #2d2d5a;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --bg-glass: rgba(255, 255, 255, 0.1);
+            
+            /* Light Theme Colors */
+            --light-bg-primary: #ffffff;
+            --light-bg-secondary: #f8fafc;
+            --light-bg-tertiary: #e2e8f0;
+            --light-bg-card: rgba(0, 0, 0, 0.02);
+            --light-bg-glass: rgba(0, 0, 0, 0.05);
+            
+            /* Text Colors */
+            --text-primary: #ffffff;
+            --text-secondary: #b4b7c7;
+            --text-muted: #6b7280;
+            --text-accent: #a855f7;
+            
+            /* Light Text Colors */
+            --light-text-primary: #1a202c;
+            --light-text-secondary: #4a5568;
+            --light-text-muted: #718096;
+            --light-text-accent: #8b5cf6;
+            
+            /* Brand Gradients */
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --neon-glow: #8b5cf6;
+            
+            /* Effects */
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --shadow-glow: 0 0 20px rgba(139, 92, 246, 0.4);
+            --shadow-neon: 0 0 30px rgba(139, 92, 246, 0.6);
+            
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 24px;
+            
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.6s ease;
+        }
+
+        /* Light mode overrides */
+        [data-theme="light"] {
+            --bg-primary: var(--light-bg-primary);
+            --bg-secondary: var(--light-bg-secondary);
+            --bg-tertiary: var(--light-bg-tertiary);
+            --bg-card: var(--light-bg-card);
+            --bg-glass: var(--light-bg-glass);
+            --text-primary: var(--light-text-primary);
+            --text-secondary: var(--light-text-secondary);
+            --text-muted: var(--light-text-muted);
+            --text-accent: var(--light-text-accent);
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: var(--transition-normal);
+            overflow-x: hidden;
+        }
+        
+        .container {
+            min-height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .main-layout {
+            flex: 1;
+        }
+
+        /* ========== NAVIGATION ========== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 0;
+            z-index: 9999;
+        }        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition-fast);
+            position: relative;
+            padding: 8px 0;
+            cursor: pointer;
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text-accent);
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-size: 1rem;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-glass);
+            transform: translateY(-2px);
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .container {
+            max-width: 1600px;
+            margin: 80px auto 0;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        /* ========== STATS GRID ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-gradient);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .stat-card .icon {
+            font-size: 2rem;
+            color: var(--text-accent);
+            margin-bottom: 10px;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .stat-card .trend {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .trend.up {
+            color: #10b981;
+        }
+
+        .trend.down {
+            color: #f59e0b;
+        }
+
+        /* ========== CONVERSATION RESULTS SECTION ========== */
+        .conversation-section {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--text-accent);
+        }
+
+        .refresh-btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-weight: 500;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .conversation-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .conversation-item {
+            background: var(--bg-glass);
+            border-radius: var(--radius-md);
+            padding: 15px;
+            border-left: 3px solid var(--text-accent);
+            transition: var(--transition-fast);
+        }
+
+        .conversation-item:hover {
+            background: var(--bg-tertiary);
+            transform: translateX(5px);
+        }
+
+        .conversation-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .conversation-date {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .mood-indicator {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .mood-positive {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .mood-neutral {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .mood-negative {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .conversation-summary {
+            color: var(--text-primary);
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .conversation-insights {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .insight-tag {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+        }
+
+        .mood-score {
+            background: var(--text-accent);
+            color: white;
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .chat-preview {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            margin: 10px 0;
+            border-left: 2px solid var(--text-accent);
+        }
+
+        .user-message, .ai-message {
+            margin: 8px 0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .user-message strong {
+            color: var(--text-accent);
+        }
+
+        .ai-message strong {
+            color: var(--primary);
+        }
+
+        .user-message, .ai-message {
+            opacity: 0.9;
+        }
+
+        /* ========== CHARTS SECTION ========== */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .chart-container {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-normal);
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chart-container canvas {
+            flex: 1;
+            max-height: 200px;
+            width: 100% !important;
+            height: auto !important;
+        }
+
+        .chart-container:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .chart-container h3 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-container h3 i {
+            color: var(--text-accent);
+        }
+
+        .chat-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .chat-input input:focus {
+            border-color: #74b9ff;
+        }
+
+        .chat-input button {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: transform 0.2s;
+        }
+
+        .chat-input button:hover {
+            transform: translateY(-2px);
+        }
+
+        .messages {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .user-message {
+            background: #e3f2fd;
+            margin-left: 20px;
+        }
+
+        .ai-message {
+            background: #f5f5f5;
+            margin-right: 20px;
+        }
+
+        .message-info {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #74b9ff;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #ddd;
+            color: #333;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .emotion-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: white;
+            margin-left: 10px;
+        }
+
+        .emotion-happiness { background: #2ecc71; }
+        .emotion-sadness { background: #3498db; }
+        .emotion-anxiety { background: #e74c3c; }
+        .emotion-calm { background: #27ae60; }
+        .emotion-excitement { background: #f39c12; }
+        .emotion-anger { background: #c0392b; }
+        .emotion-neutral { background: #95a5a6; }
+        /* ========== RESPONSIVE DESIGN ========== */
+        @media (min-width: 1200px) {
+            .main-layout {
+                display: grid;
+                grid-template-columns: 1fr 400px;
+                gap: 25px;
+            }
+            
+            .conversation-section {
+                margin-bottom: 0;
+            }
+            
+            .charts-grid {
+                grid-template-columns: repeat(2, 1fr);
+                margin-bottom: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 10px;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .stat-card {
+                padding: 15px;
+            }
+            
+            .chart-container {
+                padding: 15px;
+                height: 250px;
+            }
+        }
+
+        /* ========== ANIMATIONS ========== */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in-up {
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="home.html" class="nav-brand">MindMorph</a>
+            <ul class="nav-links">
+                <li><a href="home.html" title="Home"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="chat.html" title="AI Chat"><i class="fas fa-comments"></i> Chat</a></li>
+                <li><a href="progress.html" class="active" title="Progress Tracking"><i class="fas fa-chart-line"></i> Progress</a></li>
+                <li><a href="tasks.html" title="Task Scheduler"><i class="fas fa-tasks"></i> Tasks</a></li>
+                <li><a href="community.html" title="Community"><i class="fas fa-users"></i> Community</a></li>
+                <li><a href="profile.html" title="Profile"><i class="fas fa-user"></i> Profile</a></li>
+                <li><a href="notifications.html" title="Settings"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+            <div class="nav-controls">
+                <button class="theme-toggle" id="theme-toggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Header -->
+        <div class="header fade-in">
+            <h1>Progress Dashboard</h1>
+            <p>Track your wellness journey and conversation insights in real-time</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid slide-in-up">
+            <div class="stat-card">
+                <div class="icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3 id="totalConversations">0</h3>
+                <p>Conversations</p>
+                <div class="trend up" id="conversationsTrend">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+12% this week</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3 id="avgMoodScore">8.2</h3>
+                <p>Average Mood</p>
+                <div class="trend up" id="moodTrend">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+5% this week</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 id="progressScore">78</h3>
+                <p>Progress Score</p>
+                <div class="trend up" id="progressTrend">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+8% this week</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">
+                    <i class="fas fa-calendar-day"></i>
+                </div>
+                <h3 id="streakDays">15</h3>
+                <p>Day Streak</p>
+                <div class="trend up" id="streakTrend">
+                    <i class="fas fa-fire"></i>
+                    <span>Keep it up!</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Layout for Charts and Conversations -->
+        <div class="main-layout slide-in-up">
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+            <div class="chart-container">
+                <h3>
+                    <i class="fas fa-chart-line"></i>
+                    Daily Mood Trend
+                </h3>
+                <canvas id="moodChart" width="300" height="180"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>
+                    <i class="fas fa-heart"></i>
+                    Emotion Distribution
+                </h3>
+                <canvas id="emotionChart" width="300" height="180"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>
+                    <i class="fas fa-trophy"></i>
+                    Weekly Progress
+                </h3>
+                <canvas id="progressChart" width="300" height="180"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>
+                    <i class="fas fa-clock"></i>
+                    Activity Heatmap
+                </h3>
+                <canvas id="activityChart" width="300" height="180"></canvas>
+            </div>
+            </div>
+            
+            <!-- Conversation Results Section -->
+            <div class="conversation-section">
+                <div class="section-header">
+                    <h3 class="section-title">
+                        <i class="fas fa-brain"></i>
+                        Recent Insights
+                    </h3>
+                    <button class="refresh-btn" onclick="refreshConversations()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+                <div class="conversation-timeline" id="conversationTimeline">
+                    <!-- Conversation items will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Ensure DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing page...');
+            
+            // Theme management - ensure this works independently
+            const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
+            
+            if (!themeToggle) {
+                console.error('Theme toggle button not found');
+                return;
+            }
+            
+            // Load saved theme
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+            
+            console.log('Theme initialized:', savedTheme);
+            
+            // Theme toggle event listener
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                
+                body.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeIcon(newTheme);
+                console.log('Theme changed to:', newTheme);
+            });
+        });
+
+        function updateThemeIcon(theme) {
+            const themeToggleEl = document.getElementById('theme-toggle');
+            if (themeToggleEl) {
+                const icon = themeToggleEl.querySelector('i');
+                if (icon) {
+                    icon.className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+                }
+            }
+        }
+
+        // Initialize authentication (commented out for debugging)
+        // ensureAuth();
+
+        // Progress Dashboard Class
+        class ProgressDashboard {
+            constructor() {
+                this.conversationData = this.loadConversationData();
+                this.charts = {};
+                this.initializeCharts();
+                this.loadConversationTimeline();
+                this.updateStats();
+                this.startRealTimeUpdates();
+            }
+
+            loadConversationData() {
+                const stored = localStorage.getItem('mindMorphConversations');
+                if (stored) {
+                    const data = JSON.parse(stored);
+                    
+                    // Process real conversation data
+                    const processedData = {
+                        conversations: data.conversations.map(conv => ({
+                            id: conv.id,
+                            date: conv.date,
+                            mood: conv.mood,
+                            summary: this.generateSummary(conv.userMessage, conv.aiResponse),
+                            insights: this.extractInsights(conv.userMessage, conv.aiResponse),
+                            moodScore: conv.moodScore || 7,
+                            userMessage: conv.userMessage,
+                            aiResponse: conv.aiResponse
+                        })),
+                        moodHistory: data.moodHistory && data.moodHistory.length > 0 
+                            ? data.moodHistory.map(mood => ({
+                                date: new Date(mood.date).toLocaleDateString('en', { weekday: 'short' }),
+                                score: mood.score,
+                                emotion: mood.emotion
+                            }))
+                            : this.generateMoodsFromConversations(data.conversations),
+                        emotions: this.calculateEmotionDistribution(data.conversations)
+                    };
+                    
+                    return processedData;
+                }
+                
+                // Mock data for demonstration when no real data exists
+                return {
+                    conversations: [
+                        {
+                            id: 1,
+                            date: new Date(Date.now() - 86400000).toISOString(),
+                            mood: 'neutral',
+                            summary: 'No conversations yet. Start chatting with MindMorph AI to see your progress here!',
+                            insights: ['getting-started'],
+                            moodScore: 7.0,
+                            userMessage: '',
+                            aiResponse: 'Welcome to MindMorph! I\'m here to support your mental wellness journey.'
+                        }
+                    ],
+                    moodHistory: [
+                        { date: 'Mon', score: 7.0 },
+                        { date: 'Tue', score: 7.0 },
+                        { date: 'Wed', score: 7.0 },
+                        { date: 'Thu', score: 7.0 },
+                        { date: 'Fri', score: 7.0 },
+                        { date: 'Sat', score: 7.0 },
+                        { date: 'Sun', score: 7.0 }
+                    ],
+                    emotions: {
+                        neutral: 100
+                    }
+                };
+            }
+
+            // Generate summary from conversation
+            generateSummary(userMessage, aiResponse) {
+                if (!userMessage || !aiResponse) return 'Incomplete conversation';
+                
+                const userWords = userMessage.toLowerCase();
+                const topics = [];
+                
+                if (userWords.includes('goal') || userWords.includes('plan') || userWords.includes('future')) {
+                    topics.push('goal setting');
+                }
+                if (userWords.includes('work') || userWords.includes('job') || userWords.includes('career')) {
+                    topics.push('career discussion');
+                }
+                if (userWords.includes('stress') || userWords.includes('anxious') || userWords.includes('worried')) {
+                    topics.push('stress management');
+                }
+                if (userWords.includes('happy') || userWords.includes('good') || userWords.includes('great')) {
+                    topics.push('positive emotions');
+                }
+                
+                const topicText = topics.length > 0 ? topics.join(', ') : 'general conversation';
+                return `Discussed ${topicText}. ${aiResponse.substring(0, 100)}${aiResponse.length > 100 ? '...' : ''}`;
+            }
+
+            // Extract insights from conversation
+            extractInsights(userMessage, aiResponse) {
+                if (!userMessage) return ['no-data'];
+                
+                const insights = [];
+                const text = userMessage.toLowerCase();
+                
+                if (text.includes('goal') || text.includes('plan')) insights.push('goal-oriented');
+                if (text.includes('stress') || text.includes('anxious')) insights.push('stress-aware');
+                if (text.includes('happy') || text.includes('good')) insights.push('positive');
+                if (text.includes('work') || text.includes('job')) insights.push('career-focused');
+                if (text.includes('help') || text.includes('support')) insights.push('seeking-support');
+                
+                return insights.length > 0 ? insights : ['conversational'];
+            }
+
+            // Generate mood history from conversations if not available
+            generateMoodsFromConversations(conversations) {
+                const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                return days.map(day => ({
+                    date: day,
+                    score: conversations.length > 0 ? 
+                        conversations.reduce((sum, conv) => sum + (conv.moodScore || 7), 0) / conversations.length :
+                        7.0
+                }));
+            }
+
+            // Calculate emotion distribution
+            calculateEmotionDistribution(conversations) {
+                if (conversations.length === 0) return { neutral: 100 };
+                
+                const emotions = { happy: 0, calm: 0, excited: 0, neutral: 0, anxious: 0 };
+                
+                conversations.forEach(conv => {
+                    switch (conv.mood) {
+                        case 'positive': 
+                            if (conv.moodScore > 8) emotions.excited += 1;
+                            else emotions.happy += 1;
+                            break;
+                        case 'negative': emotions.anxious += 1; break;
+                        default: emotions.neutral += 1;
+                    }
+                });
+                
+                // Convert to percentages
+                const total = conversations.length;
+                Object.keys(emotions).forEach(key => {
+                    emotions[key] = Math.round((emotions[key] / total) * 100);
+                });
+                
+                return emotions;
+            }
+
+            loadConversationTimeline() {
+                const timeline = document.getElementById('conversationTimeline');
+                const conversations = this.conversationData.conversations.slice(-5).reverse(); // Show last 5, newest first
+                
+                timeline.innerHTML = conversations.map(conv => `
+                    <div class="conversation-item">
+                        <div class="conversation-meta">
+                            <span class="conversation-date">${new Date(conv.date).toLocaleDateString()}</span>
+                            <span class="mood-indicator mood-${conv.mood}">${conv.mood}</span>
+                            <span class="mood-score">${conv.moodScore.toFixed(1)}/10</span>
+                        </div>
+                        ${conv.userMessage ? `
+                            <div class="chat-preview">
+                                <div class="user-message">
+                                    <strong>You:</strong> ${conv.userMessage.length > 80 ? 
+                                        conv.userMessage.substring(0, 80) + '...' : 
+                                        conv.userMessage}
+                                </div>
+                                <div class="ai-message">
+                                    <strong>MindMorph AI:</strong> ${conv.aiResponse.length > 100 ? 
+                                        conv.aiResponse.substring(0, 100) + '...' : 
+                                        conv.aiResponse}
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="conversation-summary">${conv.summary}</div>
+                        `}
+                        <div class="conversation-insights">
+                            ${conv.insights.map(insight => `<span class="insight-tag">${insight.replace('-', ' ')}</span>`).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            updateStats() {
+                const conversations = this.conversationData.conversations;
+                const avgMood = conversations.reduce((sum, conv) => sum + conv.moodScore, 0) / conversations.length;
+                const progressScore = Math.round(avgMood * 10);
+                
+                document.getElementById('totalConversations').textContent = conversations.length;
+                document.getElementById('avgMoodScore').textContent = avgMood.toFixed(1);
+                document.getElementById('progressScore').textContent = progressScore;
+                
+                // Calculate streak (mock implementation)
+                const streak = Math.floor(Math.random() * 20) + 10;
+                document.getElementById('streakDays').textContent = streak;
+            }
+
+            initializeCharts() {
+                this.initMoodChart();
+                this.initEmotionChart();
+                this.initProgressChart();
+                this.initActivityChart();
+            }
+
+            initMoodChart() {
+                const ctx = document.getElementById('moodChart').getContext('2d');
+                const data = this.conversationData.moodHistory;
+                
+                this.charts.mood = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.map(d => d.date),
+                        datasets: [{
+                            label: 'Mood Score',
+                            data: data.map(d => d.score),
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: getComputedStyle(document.body).getPropertyValue('--text-primary')
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 10,
+                                ticks: {
+                                    color: getComputedStyle(document.body).getPropertyValue('--text-secondary')
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: getComputedStyle(document.body).getPropertyValue('--text-secondary')
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            initEmotionChart() {
+                const ctx = document.getElementById('emotionChart').getContext('2d');
+                const emotions = this.conversationData.emotions;
+                
+                this.charts.emotion = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(emotions),
+                        datasets: [{
+                            data: Object.values(emotions),
+                            backgroundColor: [
+                                '#10b981', // happy - green
+                                '#8b5cf6', // calm - purple
+                                '#f59e0b', // excited - amber
+                                '#6b7280', // neutral - gray
+                                '#ef4444'  // anxious - red
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: getComputedStyle(document.body).getPropertyValue('--text-primary'),
+                                    padding: 20
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            initProgressChart() {
+                const ctx = document.getElementById('progressChart').getContext('2d');
+                
+                this.charts.progress = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                        datasets: [{
+                            label: 'Progress Score',
+                            data: [65, 72, 78, 85],
+                            backgroundColor: 'rgba(139, 92, 246, 0.8)',
+                            borderColor: '#8b5cf6',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: getComputedStyle(document.body).getPropertyValue('--text-primary')
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    color: getComputedStyle(document.body).getPropertyValue('--text-secondary')
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: getComputedStyle(document.body).getPropertyValue('--text-secondary')
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            initActivityChart() {
+                const ctx = document.getElementById('activityChart').getContext('2d');
+                
+                // Generate activity data for the past 7 days
+                const activityData = Array.from({length: 7}, (_, i) => ({
+                    x: new Date(Date.now() - (6-i) * 86400000).toLocaleDateString(),
+                    y: Math.floor(Math.random() * 10) + 1
+                }));
+                
+                this.charts.activity = new Chart(ctx, {
+                    type: 'scatter',
+                    data: {
+                        datasets: [{
+                            label: 'Daily Activity',
+                            data: activityData,
+                            backgroundColor: '#8b5cf6',
+                            pointRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: getComputedStyle(document.body).getPropertyValue('--text-primary')
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 10,
+                                title: {
+                                    display: true,
+                                    text: 'Activity Level',
+                                    color: getComputedStyle(document.body).getPropertyValue('--text-secondary')
+                                },
+                                ticks: {
+                                    color: getComputedStyle(document.body).getPropertyValue('--text-secondary')
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            },
+                            x: {
+                                type: 'category',
+                                title: {
+                                    display: true,
+                                    text: 'Date',
+                                    color: getComputedStyle(document.body).getPropertyValue('--text-secondary')
+                                },
+                                ticks: {
+                                    color: getComputedStyle(document.body).getPropertyValue('--text-secondary')
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            startRealTimeUpdates() {
+                // Update every 30 seconds to simulate real-time data
+                setInterval(() => {
+                    this.updateStats();
+                    this.loadConversationTimeline();
+                }, 30000);
+            }
+
+            refreshConversations() {
+                this.loadConversationTimeline();
+                this.updateStats();
+                
+                // Show refresh animation
+                const btn = document.querySelector('.refresh-btn i');
+                btn.style.animation = 'spin 1s linear';
+                setTimeout(() => {
+                    btn.style.animation = '';
+                }, 1000);
+            }
+        }
+
+        // Global functions
+        window.refreshConversations = function() {
+            dashboard.refreshConversations();
+        };
+
+        // Navigation function
+        window.navigateToPage = function(page, event) {
+            console.log('Navigating to:', page);
+            
+            // Let the default link behavior work
+            if (event) {
+                // Don't prevent default - let the link work normally
+                return true;
+            }
+            
+            try {
+                window.location.href = page;
+            } catch (error) {
+                console.error('Navigation error:', error);
+                // Fallback navigation
+                window.location = page;
+            }
+            return false;
+        };
+
+        // Initialize dashboard 
+        let dashboard;
+        try {
+            dashboard = new ProgressDashboard();
+            console.log('Dashboard initialized successfully');
+        } catch (error) {
+            console.error('Dashboard initialization failed:', error);
+            // Create a minimal dashboard object
+            dashboard = { refreshConversations: () => console.log('Dashboard not available') };
+        }
+
+        // Try to load auth modules and set up authentication
+        try {
+            import('./js/auth.js').then(({ auth, ensureAuth }) => {
+                import("https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js").then(({ onAuthStateChanged }) => {
+                    onAuthStateChanged(auth, (user) => {
+                        if (user) {
+                            console.log('User authenticated:', user.email);
+                        } else {
+                            console.log('User not authenticated');
+                            // Optionally redirect to login
+                            // window.location.href = 'login.html';
+                        }
+                    });
+                });
+            }).catch(error => {
+                console.warn('Auth not available:', error);
+            });
+        } catch (error) {
+            console.warn('Auth modules failed to load:', error);
+        }
+
+        // Add spin animation for refresh button
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "mindmorph",
+  "version": "1.0.0",
+  "description": "AI-powered mindset coaching app",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "serve": "firebase serve",
+    "deploy": "firebase deploy"
+  },
+  "dependencies": {
+    "chart.js": "^4.3.0",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "firebase": "^10.4.0",
+    "http-proxy-middleware": "^2.0.6"
+  },
+  "devDependencies": {
+    "firebase-tools": "^14.4.0"
+  }
+}

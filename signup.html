@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindMorph - Sign Up</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/website.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .page-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(30, 30, 63, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-switch {
+            text-align: center;
+            margin-top: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .form-switch a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 0.5rem;
+        }
+
+        .form-switch a:hover {
+            color: var(--primary-light);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="auth-container fade-in">
+            <div class="text-center mb-4">
+                <div class="logo-container mb-3">
+                    <i class="fas fa-brain fa-3x text-primary glow-effect"></i>
+                </div>
+                <h2 class="text-2xl font-bold mb-2 text-gradient">Join MindMorph</h2>
+                <p class="text-secondary mb-4">Create your account and start your journey</p>
+            </div>
+
+            <form id="signupForm" class="fade-in">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" id="email" class="form-input" placeholder="Enter your email" required>
+                    <i class="fas fa-envelope input-icon"></i>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+                    <i class="fas fa-lock input-icon"></i>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" class="form-input" placeholder="Confirm your password" required>
+                    <i class="fas fa-lock input-icon"></i>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full mb-4">
+                    <span>Sign Up</span>
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+
+                <div class="text-center mt-4 text-secondary">
+                    <small>By continuing, you agree to our <a href="#" class="text-primary hover:text-primary-dark transition-all">Terms</a> and <a href="#" class="text-primary hover:text-primary-dark transition-all">Privacy Policy</a></small>
+                </div>
+            </form>
+
+            <div class="form-switch">
+                Already have an account?
+                <a href="login.html">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js';
+        import { getAuth, createUserWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBamm7B3p8Q2GGTmJN1Xi05MOKCWGwGXB8",
+            authDomain: "mindmorph-3b65a.firebaseapp.com",
+            projectId: "mindmorph-3b65a",
+            storageBucket: "mindmorph-3b65a.firebasestorage.app",
+            messagingSenderId: "614124541435",
+            appId: "1:614124541435:web:a7ed3713ce17340528a75e",
+            measurementId: "G-E9WEL8X03P"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        const form = document.getElementById('signupForm');
+        const submitBtn = form.querySelector('button[type="submit"]');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            try {
+                // Remove any existing error messages
+                const existingError = form.querySelector('.error-message');
+                if (existingError) existingError.remove();
+
+                // Validate passwords match
+                if (password !== confirmPassword) {
+                    throw new Error('Passwords do not match');
+                }
+
+                // Validate password strength
+                if (password.length < 6) {
+                    throw new Error('Password must be at least 6 characters long');
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                
+                // Save user info
+                const user = userCredential.user;
+                localStorage.setItem('user', JSON.stringify({
+                    email: user.email,
+                    uid: user.uid,
+                    displayName: user.displayName || email.split('@')[0]
+                }));
+                
+                // Show success message
+                const successBox = document.createElement('div');
+                successBox.className = 'success-message fade-in';
+                successBox.innerHTML = `<i class="fas fa-check-circle"></i> Account created successfully! Welcome to MindMorph!`;
+                form.insertBefore(successBox, form.firstChild);
+                
+                // Redirect to home page after 2 seconds
+                setTimeout(() => {
+                    window.location.href = 'home.html';
+                }, 2000);
+                
+            } catch (error) {
+                const errorBox = document.createElement('div');
+                errorBox.className = 'error-message fade-in';
+                
+                // Customize error messages
+                let errorMessage = error.message;
+                if (errorMessage.includes('auth/invalid-email')) {
+                    errorMessage = 'Please enter a valid email address';
+                } else if (errorMessage.includes('auth/email-already-in-use')) {
+                    errorMessage = 'This email is already registered';
+                } else if (errorMessage.includes('auth/weak-password')) {
+                    errorMessage = 'Password should be at least 6 characters long';
+                }
+
+                errorBox.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${errorMessage}`;
+                form.insertBefore(errorBox, form.firstChild);
+                
+                setTimeout(() => {
+                    errorBox.remove();
+                }, 5000);
+
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>Sign Up</span><i class="fas fa-arrow-right ml-2"></i>`;
+            }
+        });
+    </script>
+</body>
+</html>

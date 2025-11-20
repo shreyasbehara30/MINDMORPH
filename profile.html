@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com; img-src 'self' data: https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';">
+    <title>Profile - MindMorph</title>
+    
+    <!-- Theme Initialization - Must load first -->
+    <script src="js/theme-init.js"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script type="module" src="js/firebase-config.js"></script>
+    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/firestoreService.js"></script>
+    <script type="module" src="js/security.js"></script>
+    
+    <style>
+        /* ========== VARIABLES & RESET ========== */
+        :root {
+            /* Dark Theme Colors */
+            --bg-primary: #0f0f23;
+            --bg-secondary: #1a1b3a;
+            --bg-tertiary: #2d2d5a;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --bg-glass: rgba(255, 255, 255, 0.1);
+            
+            /* Light Theme Colors */
+            --light-bg-primary: #ffffff;
+            --light-bg-secondary: #f8fafc;
+            --light-bg-tertiary: #e2e8f0;
+            --light-bg-card: rgba(0, 0, 0, 0.02);
+            --light-bg-glass: rgba(0, 0, 0, 0.05);
+            
+            /* Text Colors */
+            --text-primary: #ffffff;
+            --text-secondary: #b4b7c7;
+            --text-muted: #6b7280;
+            --text-accent: #a855f7;
+            
+            /* Light Text Colors */
+            --light-text-primary: #1a202c;
+            --light-text-secondary: #4a5568;
+            --light-text-muted: #718096;
+            --light-text-accent: #8b5cf6;
+            
+            /* Brand Gradients */
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --neon-glow: #8b5cf6;
+            
+            /* Effects */
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --shadow-glow: 0 0 20px rgba(139, 92, 246, 0.4);
+            --shadow-neon: 0 0 30px rgba(139, 92, 246, 0.6);
+            
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 24px;
+            
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.6s ease;
+        }
+
+        /* Light mode overrides */
+        [data-theme="light"] {
+            --bg-primary: var(--light-bg-primary);
+            --bg-secondary: var(--light-bg-secondary);
+            --bg-tertiary: var(--light-bg-tertiary);
+            --bg-card: var(--light-bg-card);
+            --bg-glass: var(--light-bg-glass);
+            --text-primary: var(--light-text-primary);
+            --text-secondary: var(--light-text-secondary);
+            --text-muted: var(--light-text-muted);
+            --text-accent: var(--light-text-accent);
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: var(--transition-normal);
+        }
+
+        /* ========== NAVIGATION ========== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 20px;
+            z-index: 1000;
+            transition: var(--transition-normal);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition-fast);
+            position: relative;
+            padding: 8px 0;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text-accent);
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-size: 1rem;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-glass);
+            transform: translateY(-2px);
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main-container {
+            margin-top: 80px;
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .profile-header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .profile-header p {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        /* ========== PROFILE CONTENT ========== */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .profile-avatar {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-xl);
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition-normal);
+        }
+
+        .avatar-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+            margin: 0 auto;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .status-indicator {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 3px solid var(--bg-primary);
+            animation: pulse 2s infinite;
+        }
+
+        .status-online { background: #10b981; }
+        .status-away { background: #f59e0b; }
+        .status-busy { background: #ef4444; }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .profile-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .profile-email {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-accent);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .profile-details {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-xl);
+            padding: 30px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .detail-section {
+            margin-bottom: 30px;
+        }
+
+        .detail-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--text-accent);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* ========== MOOD TRACKER ========== */
+        .mood-tracker {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-xl);
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .mood-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .current-mood {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .mood-emoji {
+            font-size: 3rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .mood-info h3 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .mood-time {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .mood-history {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .mood-day {
+            min-width: 60px;
+            text-align: center;
+            padding: 10px;
+            border-radius: var(--radius-md);
+            background: var(--bg-glass);
+            transition: var(--transition-fast);
+        }
+
+        .mood-day:hover {
+            background: var(--bg-tertiary);
+            transform: translateY(-2px);
+        }
+
+        .mood-date {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .mood-icon {
+            font-size: 1.5rem;
+        }
+
+        /* ========== ACTION BUTTONS ========== */
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-neon);
+        }
+
+        .btn-secondary {
+            background: var(--bg-glass);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--secondary-gradient);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px rgba(245, 87, 108, 0.4);
+        }
+
+        /* ========== RESPONSIVE DESIGN ========== */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .profile-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .profile-header h1 {
+                font-size: 2rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 200px;
+                justify-content: center;
+            }
+        }
+
+        /* ========== ANIMATIONS ========== */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in-left {
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.6s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ========== MODAL STYLES ========== */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideInUp 0.3s ease;
+        }
+
+        .modal-header {
+            background: var(--primary-gradient);
+            padding: 1.5rem 2rem;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            color: white;
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .close {
+            color: white;
+            font-size: 2rem;
+            font-weight: 300;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+
+        .edit-form {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg-tertiary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--neon-glow);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+            background: var(--bg-card);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(50px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Light theme modal adjustments */
+        [data-theme="light"] .modal {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        [data-theme="light"] .modal-content {
+            background: var(--light-bg-primary);
+            border: 1px solid var(--light-bg-tertiary);
+        }
+
+        [data-theme="light"] .form-group input,
+        [data-theme="light"] .form-group textarea {
+            background: var(--light-bg-secondary);
+            border: 1px solid var(--light-bg-tertiary);
+            color: var(--light-text-primary);
+        }
+
+        [data-theme="light"] .form-group input:focus,
+        [data-theme="light"] .form-group textarea:focus {
+            background: var(--light-bg-primary);
+            border-color: var(--light-text-accent);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+        }
+
+        [data-theme="light"] .form-group label {
+            color: var(--light-text-primary);
+        }
+
+        [data-theme="light"] .form-buttons {
+            border-top: 1px solid var(--light-bg-tertiary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="home.html" class="nav-brand">MindMorph</a>
+            <ul class="nav-links">
+                <li><a href="home.html" title="Home"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="chat.html" title="AI Chat"><i class="fas fa-comments"></i> Chat</a></li>
+                <li><a href="progress.html" title="Progress Tracking"><i class="fas fa-chart-line"></i> Progress</a></li>
+                <li><a href="tasks.html" title="Task Scheduler"><i class="fas fa-tasks"></i> Tasks</a></li>
+                <li><a href="community.html" title="Community"><i class="fas fa-users"></i> Community</a></li>
+                <li><a href="profile.html" class="active" title="Profile"><i class="fas fa-user"></i> Profile</a></li>
+                <li><a href="notifications.html" title="Settings"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+            <div class="nav-controls">
+                <button class="theme-toggle" id="theme-toggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Profile Header -->
+        <div class="profile-header fade-in">
+            <h1>Your Profile</h1>
+            <p>Manage your account and track your wellness journey</p>
+        </div>
+
+        <!-- Profile Grid -->
+        <div class="profile-grid">
+            <!-- Avatar Section -->
+            <div class="profile-avatar slide-in-left">
+                <div class="avatar-container">
+                    <div class="avatar" id="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="status-indicator status-online" id="status-indicator"></div>
+                </div>
+                <div class="profile-name" id="profile-name">Loading...</div>
+                <div class="profile-email" id="profile-email">Loading...</div>
+                
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="days-active">0</span>
+                        <span class="stat-label">Days Active</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="chat-sessions">0</span>
+                        <span class="stat-label">Chat Sessions</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="tasks-completed">0</span>
+                        <span class="stat-label">Tasks Done</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Details -->
+            <div class="profile-details slide-in-right">
+                <div class="detail-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i>
+                        Personal Information
+                    </h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Username</span>
+                            <span class="info-value" id="username">Loading...</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Email</span>
+                            <span class="info-value" id="email">Loading...</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Member Since</span>
+                            <span class="info-value" id="member-since">Loading...</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Last Active</span>
+                            <span class="info-value" id="last-active">Online now</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-cog"></i>
+                        Preferences
+                    </h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Theme</span>
+                            <span class="info-value" id="current-theme">Dark Mode</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Notifications</span>
+                            <span class="info-value">Enabled</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Language</span>
+                            <span class="info-value">English</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Time Zone</span>
+                            <span class="info-value" id="timezone">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mood Tracker -->
+        <div class="mood-tracker fade-in">
+            <div class="mood-header">
+                <h3 class="section-title">
+                    <i class="fas fa-heart"></i>
+                    Current Mood
+                </h3>
+                <button class="btn btn-secondary" onclick="updateMood()">
+                    <i class="fas fa-edit"></i>
+                    Update Mood
+                </button>
+            </div>
+            
+            <div class="current-mood">
+                <div class="mood-emoji" id="current-mood-emoji">😊</div>
+                <div class="mood-info">
+                    <h3 id="current-mood-text">Happy</h3>
+                    <p class="mood-time" id="mood-timestamp">Updated just now</p>
+                </div>
+            </div>
+
+            <div class="mood-history" id="mood-history">
+                <!-- Mood history will be populated here -->
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="editProfile()">
+                <i class="fas fa-edit"></i>
+                Edit Profile
+            </button>
+            <button class="btn btn-secondary" onclick="downloadData()">
+                <i class="fas fa-download"></i>
+                Download Data
+            </button>
+            <button class="btn btn-danger" id="sign-out-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                Sign Out
+            </button>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Profile</h2>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+            <form id="editProfileForm" class="edit-form">
+                <div class="form-group">
+                    <label for="editName">Full Name</label>
+                    <input type="text" id="editName" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editEmail">Email Address</label>
+                    <input type="email" id="editEmail" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editAge">Age</label>
+                    <input type="number" id="editAge" name="age" min="13" max="120">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editLocation">Location</label>
+                    <input type="text" id="editLocation" name="location" placeholder="City, Country">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editOccupation">Occupation</label>
+                    <input type="text" id="editOccupation" name="occupation" placeholder="Your profession">
+                </div>
+                
+                <div class="form-group">
+                    <label for="editBio">Bio</label>
+                    <textarea id="editBio" name="bio" rows="3" placeholder="Tell us about yourself..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editGoals">Wellness Goals</label>
+                    <textarea id="editGoals" name="goals" rows="3" placeholder="What are your mental wellness goals?"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editInterests">Interests & Hobbies</label>
+                    <input type="text" id="editInterests" name="interests" placeholder="Reading, Music, Sports, etc.">
+                </div>
+                
+                <div class="form-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, ensureAuth, setupSignOutButtons } from './js/auth.js';
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
+
+        // Theme management - import the theme module for consistency
+        import './js/theme.js';
+        
+        // Update current theme display when theme changes
+        document.addEventListener('themeChanged', (e) => {
+            const currentTheme = e.detail.theme;
+            const themeElement = document.getElementById('current-theme');
+            if (themeElement) {
+                themeElement.textContent = currentTheme === 'light' ? 'Light Mode' : 'Dark Mode';
+            }
+        });
+        
+        // Initialize theme display
+        window.addEventListener('load', () => {
+            const currentTheme = localStorage.getItem('mindmorph-theme') || 'dark';
+            const themeElement = document.getElementById('current-theme');
+            if (themeElement) {
+                themeElement.textContent = currentTheme === 'light' ? 'Light Mode' : 'Dark Mode';
+            }
+        });
+
+        // Initialize authentication
+        ensureAuth();
+        setupSignOutButtons();
+
+        // Mock user data (replace with real data from Firebase)
+        const mockUserData = {
+            name: 'John Doe',
+            email: 'john.doe@example.com',
+            username: 'johndoe',
+            memberSince: 'January 2024',
+            daysActive: 45,
+            chatSessions: 23,
+            tasksCompleted: 67,
+            currentMood: {
+                emoji: '😊',
+                text: 'Happy',
+                timestamp: new Date().toLocaleString()
+            },
+            moodHistory: [
+                { date: 'Mon', emoji: '😊' },
+                { date: 'Tue', emoji: '😴' },
+                { date: 'Wed', emoji: '😄' },
+                { date: 'Thu', emoji: '😐' },
+                { date: 'Fri', emoji: '😊' },
+                { date: 'Sat', emoji: '😁' },
+                { date: 'Sun', emoji: '😌' }
+            ]
+        };
+
+        // Populate profile data
+        function populateProfile(userData) {
+            // Main profile header
+            document.getElementById('profile-name').textContent = userData.name;
+            document.getElementById('profile-email').textContent = userData.email;
+            
+            // Profile details section
+            document.getElementById('username').textContent = userData.name || userData.username;
+            document.getElementById('email').textContent = userData.email;
+            document.getElementById('member-since').textContent = userData.memberSince;
+            document.getElementById('days-active').textContent = userData.daysActive;
+            document.getElementById('chat-sessions').textContent = userData.chatSessions;
+            document.getElementById('tasks-completed').textContent = userData.tasksCompleted;
+            
+            // Set avatar initial
+            const avatar = document.getElementById('user-avatar');
+            if (avatar && userData.name) {
+                avatar.innerHTML = userData.name.charAt(0).toUpperCase();
+            }
+            
+            // Set timezone
+            document.getElementById('timezone').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            
+            // Populate mood data
+            if (userData.currentMood) {
+                document.getElementById('current-mood-emoji').textContent = userData.currentMood.emoji;
+                document.getElementById('current-mood-text').textContent = userData.currentMood.text;
+                document.getElementById('mood-timestamp').textContent = `Updated ${userData.currentMood.timestamp}`;
+            }
+            
+            // Populate mood history
+            if (userData.moodHistory) {
+                const moodHistory = document.getElementById('mood-history');
+                moodHistory.innerHTML = userData.moodHistory.map(mood => `
+                    <div class="mood-day">
+                        <div class="mood-date">${mood.date}</div>
+                        <div class="mood-icon">${mood.emoji}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Listen for auth state changes
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // Check for saved profile data first
+                const savedProfile = JSON.parse(localStorage.getItem('mindMorphProfile')) || {};
+                
+                // Merge saved data with default user data
+                const userData = {
+                    ...mockUserData,
+                    email: user.email || 'Anonymous User',
+                    name: user.displayName || user.email || 'Anonymous User',
+                    username: user.displayName || user.uid.substring(0, 8),
+                    ...savedProfile // Override with saved profile data
+                };
+                
+                populateProfile(userData);
+            } else {
+                // Redirect to login if not authenticated
+                window.location.href = 'login.html';
+            }
+        });
+
+        // Profile functions
+        window.editProfile = function() {
+            // Load current data into form
+            const savedData = JSON.parse(localStorage.getItem('mindMorphProfile')) || {};
+            
+            // Use saved data or fall back to currently displayed data
+            const currentName = savedData.name || document.getElementById('profile-name').textContent || '';
+            const currentEmail = savedData.email || document.getElementById('profile-email').textContent || '';
+            
+            document.getElementById('editName').value = currentName;
+            document.getElementById('editEmail').value = currentEmail;
+            document.getElementById('editAge').value = savedData.age || '';
+            document.getElementById('editLocation').value = savedData.location || '';
+            document.getElementById('editOccupation').value = savedData.occupation || '';
+            document.getElementById('editBio').value = savedData.bio || '';
+            document.getElementById('editGoals').value = savedData.goals || '';
+            document.getElementById('editInterests').value = savedData.interests ? savedData.interests.join(', ') : '';
+            
+            // Show modal
+            document.getElementById('editProfileModal').style.display = 'flex';
+        };
+
+        window.closeEditModal = function() {
+            document.getElementById('editProfileModal').style.display = 'none';
+        };
+
+        // Handle form submission
+        document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const updatedProfile = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                age: parseInt(formData.get('age')) || null,
+                location: formData.get('location'),
+                occupation: formData.get('occupation'),
+                bio: formData.get('bio'),
+                goals: formData.get('goals'),
+                interests: formData.get('interests').split(',').map(i => i.trim()).filter(i => i),
+                lastUpdated: new Date().toISOString()
+            };
+            
+            // Save to localStorage
+            localStorage.setItem('mindMorphProfile', JSON.stringify(updatedProfile));
+            
+            // Update the display
+            updateProfileDisplay(updatedProfile);
+            
+            // Close modal
+            closeEditModal();
+            
+            // Show success message
+            showNotification('Profile updated successfully!', 'success');
+        });
+
+        function updateProfileDisplay(profileData) {
+            // Update main profile display elements
+            document.getElementById('profile-name').textContent = profileData.name || 'User';
+            document.getElementById('profile-email').textContent = profileData.email || 'user@example.com';
+            
+            // Update profile details section
+            document.getElementById('username').textContent = profileData.name || 'User';
+            document.getElementById('email').textContent = profileData.email || 'user@example.com';
+            
+            // Update avatar initial
+            const avatar = document.getElementById('user-avatar');
+            if (avatar && profileData.name) {
+                avatar.innerHTML = profileData.name.charAt(0).toUpperCase();
+            }
+            
+            // If we add more detailed profile fields in the future, they would go here
+            // For now, we're focusing on the core fields that are actually displayed
+            
+            console.log('Profile display updated with:', profileData);
+        }
+
+        function showNotification(message, type = 'success') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem 1.5rem;
+                background: ${type === 'success' ? '#10b981' : '#ef4444'};
+                color: white;
+                border-radius: 10px;
+                font-weight: 600;
+                z-index: 2000;
+                transform: translateX(400px);
+                transition: all 0.3s ease;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Hide notification
+            setTimeout(() => {
+                notification.style.transform = 'translateX(400px)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('editProfileModal');
+            if (e.target === modal) {
+                closeEditModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeEditModal();
+            }
+        });
+
+        window.downloadData = function() {
+            const userData = {
+                profile: mockUserData,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(userData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'mindmorph-profile-data.json';
+            link.click();
+            
+            URL.revokeObjectURL(url);
+        };
+
+        window.updateMood = function() {
+            const moods = [
+                { emoji: '😊', text: 'Happy' },
+                { emoji: '😔', text: 'Sad' },
+                { emoji: '😴', text: 'Tired' },
+                { emoji: '😄', text: 'Excited' },
+                { emoji: '😐', text: 'Neutral' },
+                { emoji: '😌', text: 'Calm' },
+                { emoji: '😰', text: 'Anxious' },
+                { emoji: '😁', text: 'Joyful' }
+            ];
+            
+            const moodSelection = moods.map((mood, index) => 
+                `${index + 1}. ${mood.emoji} ${mood.text}`
+            ).join('\n');
+            
+            const selection = prompt(`Select your current mood:\n\n${moodSelection}\n\nEnter a number (1-8):`);
+            
+            if (selection && selection >= 1 && selection <= 8) {
+                const selectedMood = moods[selection - 1];
+                document.getElementById('current-mood-emoji').textContent = selectedMood.emoji;
+                document.getElementById('current-mood-text').textContent = selectedMood.text;
+                document.getElementById('mood-timestamp').textContent = `Updated ${new Date().toLocaleString()}`;
+                
+                // Here you would save to Firebase/database
+                console.log('Mood updated:', selectedMood);
+            }
+        };
+
+        // Setup sign out button
+        document.getElementById('sign-out-btn').addEventListener('click', () => {
+            if (confirm('Are you sure you want to sign out?')) {
+                auth.signOut().then(() => {
+                    window.location.href = 'login.html';
+                }).catch((error) => {
+                    console.error('Sign out error:', error);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

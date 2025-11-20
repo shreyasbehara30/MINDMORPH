@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification Settings - MindMorph</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Theme Initialization - Must load first -->
+    <script src="js/theme-init.js"></script>
+    
+    <!-- Security Scripts -->
+    <script type="module" src="js/security.js"></script>
+    
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #e2e8f0;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-accent: #3b82f6;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 1rem;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            --transition-fast: all 0.2s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-secondary: #334155;
+            --bg-tertiary: #475569;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition-fast);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+            background: var(--bg-secondary);
+        }
+
+        .theme-toggle {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.5rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .settings-sidebar {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            height: fit-content;
+            box-shadow: var(--shadow);
+        }
+
+        .settings-nav {
+            list-style: none;
+        }
+
+        .settings-nav li {
+            margin-bottom: 0.5rem;
+        }
+
+        .settings-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            transition: var(--transition-fast);
+        }
+
+        .settings-nav a:hover, .settings-nav a.active {
+            background: var(--bg-secondary);
+            color: var(--primary);
+        }
+
+        .settings-content {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .settings-header {
+            margin-bottom: 2rem;
+        }
+
+        .settings-header h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .settings-header p {
+            color: var(--text-secondary);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .form-description {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition-fast);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Toggle Switch */
+        .toggle-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .toggle-group:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-info h3 {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .toggle-info p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .toggle-switch.active {
+            background: var(--primary);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: var(--transition-fast);
+            box-shadow: var(--shadow);
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(26px);
+        }
+
+        /* Select Dropdown */
+        .select-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-secondary);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-md);
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: var(--transition-fast);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: var(--success);
+        }
+
+        .notification.error {
+            background: var(--danger);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .select-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="index.html" class="logo">
+                <i class="fas fa-brain"></i>
+                MindMorph
+            </a>
+            <nav class="nav-links">
+                <a href="home.html" class="nav-link">Home</a>
+                <a href="chat.html" class="nav-link">Chat</a>
+                <a href="progress.html" class="nav-link">Progress</a>
+                <a href="tasks.html" class="nav-link">Tasks</a>
+                <a href="profile.html" class="nav-link">Profile</a>
+                <a href="notifications.html" class="nav-link active">Settings</a>
+            </nav>
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <aside class="settings-sidebar">
+                <ul class="settings-nav">
+                    <li><a href="#notifications" class="active" onclick="showSection('notifications')">
+                        <i class="fas fa-bell"></i>
+                        Notifications
+                    </a></li>
+                    <li><a href="#email" onclick="showSection('email')">
+                        <i class="fas fa-envelope"></i>
+                        Email Settings
+                    </a></li>
+                    <li><a href="#privacy" onclick="showSection('privacy')">
+                        <i class="fas fa-shield-alt"></i>
+                        Privacy
+                    </a></li>
+                    <li><a href="#data" onclick="showSection('data')">
+                        <i class="fas fa-database"></i>
+                        Data & Storage
+                    </a></li>
+                </ul>
+            </aside>
+
+            <main class="settings-content">
+                <div id="notifications-section" class="settings-section active">
+                    <div class="settings-header">
+                        <h1>Notification Preferences</h1>
+                        <p>Customize how and when you receive notifications from MindMorph</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <div class="form-description">Where should we send your notifications?</div>
+                        <input type="email" id="userEmail" class="form-control" placeholder="your.email@example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Notification Types</label>
+                        <div class="form-description">Choose which notifications you'd like to receive</div>
+                        
+                        <div class="toggle-group">
+                            <div class="toggle-info">
+                                <h3>Task Reminders</h3>
+                                <p>Get reminded about your scheduled tasks and goals</p>
+                            </div>
+                            <div class="toggle-switch" id="taskReminders" onclick="toggleSetting('taskReminders')">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+
+                        <div class="toggle-group">
+                            <div class="toggle-info">
+                                <h3>Daily Check-ins</h3>
+                                <p>Gentle reminders to check in with your mental wellness</p>
+                            </div>
+                            <div class="toggle-switch" id="dailyCheckins" onclick="toggleSetting('dailyCheckins')">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+
+                        <div class="toggle-group">
+                            <div class="toggle-info">
+                                <h3>Progress Updates</h3>
+                                <p>Weekly summaries of your mood and progress</p>
+                            </div>
+                            <div class="toggle-switch" id="progressUpdates" onclick="toggleSetting('progressUpdates')">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+
+                        <div class="toggle-group">
+                            <div class="toggle-info">
+                                <h3>Motivational Messages</h3>
+                                <p>Encouraging messages and wellness tips</p>
+                            </div>
+                            <div class="toggle-switch" id="motivationalMessages" onclick="toggleSetting('motivationalMessages')">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Notification Frequency</label>
+                        <div class="form-description">How often would you like to receive notifications?</div>
+                        <div class="select-group">
+                            <select id="reminderFrequency" class="form-control">
+                                <option value="immediate">Immediate</option>
+                                <option value="daily" selected>Daily Digest</option>
+                                <option value="weekly">Weekly Summary</option>
+                                <option value="custom">Custom Schedule</option>
+                            </select>
+                            <select id="reminderTime" class="form-control">
+                                <option value="09:00">9:00 AM</option>
+                                <option value="12:00">12:00 PM</option>
+                                <option value="18:00" selected>6:00 PM</option>
+                                <option value="21:00">9:00 PM</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="saveNotificationSettings()">
+                            <i class="fas fa-save"></i>
+                            Save Settings
+                        </button>
+                        <button class="btn btn-secondary" onclick="testNotification()">
+                            <i class="fas fa-paper-plane"></i>
+                            Send Test Email
+                        </button>
+                    </div>
+                </div>
+
+                <div id="email-section" class="settings-section" style="display: none;">
+                    <div class="settings-header">
+                        <h1>Email Settings</h1>
+                        <p>Configure your email preferences and delivery options</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Format</label>
+                        <div class="toggle-group">
+                            <div class="toggle-info">
+                                <h3>HTML Emails</h3>
+                                <p>Receive beautifully formatted emails with images and styling</p>
+                            </div>
+                            <div class="toggle-switch active" id="htmlEmails" onclick="toggleSetting('htmlEmails')">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Security</label>
+                        <div class="toggle-group">
+                            <div class="toggle-info">
+                                <h3>Two-Factor Authentication for Email Changes</h3>
+                                <p>Require additional verification when changing email settings</p>
+                            </div>
+                            <div class="toggle-switch" id="emailTwoFactor" onclick="toggleSetting('emailTwoFactor')">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="privacy-section" class="settings-section" style="display: none;">
+                    <div class="settings-header">
+                        <h1>Privacy Settings</h1>
+                        <p>Control your data privacy and security preferences</p>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="toggle-group">
+                            <div class="toggle-info">
+                                <h3>Data Analytics</h3>
+                                <p>Allow anonymous usage data to help improve MindMorph</p>
+                            </div>
+                            <div class="toggle-switch active" id="dataAnalytics" onclick="toggleSetting('dataAnalytics')">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+
+                        <div class="toggle-group">
+                            <div class="toggle-info">
+                                <h3>Conversation History</h3>
+                                <p>Save your chat history for progress tracking</p>
+                            </div>
+                            <div class="toggle-switch active" id="saveHistory" onclick="toggleSetting('saveHistory')">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="data-section" class="settings-section" style="display: none;">
+                    <div class="settings-header">
+                        <h1>Data & Storage</h1>
+                        <p>Manage your data and storage preferences</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Data Management</label>
+                        <div class="btn-group">
+                            <button class="btn btn-secondary" onclick="exportData()">
+                                <i class="fas fa-download"></i>
+                                Export My Data
+                            </button>
+                            <button class="btn btn-secondary" onclick="clearData()">
+                                <i class="fas fa-trash"></i>
+                                Clear All Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script type="module">
+        import './js/theme.js';
+        import SecurityUtils from './js/security.js';
+
+        // Notification settings management
+        let notificationSettings = {
+            email: '',
+            taskReminders: true,
+            dailyCheckins: true,
+            progressUpdates: true,
+            motivationalMessages: false,
+            reminderFrequency: 'daily',
+            reminderTime: '18:00',
+            htmlEmails: true,
+            emailTwoFactor: false,
+            dataAnalytics: true,
+            saveHistory: true
+        };
+
+        // Load saved settings
+        function loadSettings() {
+            const saved = localStorage.getItem('mindMorphNotificationSettings');
+            if (saved) {
+                notificationSettings = { ...notificationSettings, ...JSON.parse(saved) };
+            }
+
+            // Apply settings to UI
+            document.getElementById('userEmail').value = notificationSettings.email;
+            document.getElementById('reminderFrequency').value = notificationSettings.reminderFrequency;
+            document.getElementById('reminderTime').value = notificationSettings.reminderTime;
+
+            // Update toggles
+            Object.keys(notificationSettings).forEach(key => {
+                const toggle = document.getElementById(key);
+                if (toggle && typeof notificationSettings[key] === 'boolean') {
+                    toggle.classList.toggle('active', notificationSettings[key]);
+                }
+            });
+        }
+
+        // Toggle setting
+        window.toggleSetting = function(settingName) {
+            const toggle = document.getElementById(settingName);
+            const isActive = toggle.classList.contains('active');
+            
+            toggle.classList.toggle('active');
+            notificationSettings[settingName] = !isActive;
+            
+            showNotification(`${settingName.replace(/([A-Z])/g, ' $1').toLowerCase()} ${!isActive ? 'enabled' : 'disabled'}`, 'success');
+        };
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Save settings
+        window.saveNotificationSettings = function() {
+            const email = document.getElementById('userEmail').value;
+            const frequency = document.getElementById('reminderFrequency').value;
+            const time = document.getElementById('reminderTime').value;
+
+            if (email && !SecurityUtils.validateEmail(email)) {
+                showNotification('Please enter a valid email address', 'error');
+                return;
+            }
+
+            notificationSettings.email = email;
+            notificationSettings.reminderFrequency = frequency;
+            notificationSettings.reminderTime = time;
+
+            localStorage.setItem('mindMorphNotificationSettings', JSON.stringify(notificationSettings));
+            showNotification('Notification settings saved successfully!', 'success');
+        };
+
+        // Test notification
+        window.testNotification = async function() {
+            const email = document.getElementById('userEmail').value;
+            
+            if (!email) {
+                showNotification('Please enter an email address first', 'error');
+                return;
+            }
+
+            if (!SecurityUtils.validateEmail(email)) {
+                showNotification('Please enter a valid email address', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:5000/send-reminder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        task_id: 999, // Test task
+                        test: true
+                    })
+                });
+
+                if (response.ok) {
+                    showNotification('Test email sent successfully!', 'success');
+                } else {
+                    showNotification('Failed to send test email. Make sure the AI server is running.', 'error');
+                }
+            } catch (error) {
+                showNotification('Error sending test email. Check your connection.', 'error');
+            }
+        };
+
+        // Show section
+        window.showSection = function(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.settings-section').forEach(section => {
+                section.style.display = 'none';
+            });
+
+            // Remove active class from nav items
+            document.querySelectorAll('.settings-nav a').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionName + '-section').style.display = 'block';
+            document.querySelector(`[onclick="showSection('${sectionName}')"]`).classList.add('active');
+        };
+
+        // Export data
+        window.exportData = function() {
+            const data = {
+                conversations: JSON.parse(localStorage.getItem('mindMorphConversations') || '{}'),
+                tasks: JSON.parse(localStorage.getItem('mindMorphTasks') || '[]'),
+                settings: JSON.parse(localStorage.getItem('mindMorphNotificationSettings') || '{}'),
+                profile: JSON.parse(localStorage.getItem('mindMorphProfile') || '{}')
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mindmorph-data-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showNotification('Data exported successfully!', 'success');
+        };
+
+        // Clear data
+        window.clearData = function() {
+            if (confirm('Are you sure you want to clear all your data? This action cannot be undone.')) {
+                localStorage.removeItem('mindMorphConversations');
+                localStorage.removeItem('mindMorphTasks');
+                localStorage.removeItem('mindMorphNotificationSettings');
+                localStorage.removeItem('mindMorphProfile');
+                
+                showNotification('All data cleared successfully!', 'success');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadSettings);
+    </script>
+</body>
+</html>

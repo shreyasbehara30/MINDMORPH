@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindMorph - Motivational Videos</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        .main-nav {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px var(--shadow);
+        }
+
+        .nav-link {
+            padding: 0.5rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+            background: var(--bg-light);
+        }
+
+        .nav-link.active {
+            color: var(--primary);
+            background: var(--bg-light);
+            font-weight: 500;
+        }
+
+        .nav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+        }
+
+        .logout-btn {
+            color: var(--text-secondary);
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn:hover {
+            color: var(--danger);
+            border-color: var(--danger);
+            background: var(--danger-light);
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        .video-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 4px 6px var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .video-thumbnail {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 aspect ratio */
+            background: var(--bg-light);
+        }
+
+        .video-thumbnail iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-info {
+            padding: 1.5rem;
+        }
+
+        .video-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .video-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--primary);
+            color: white;
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-section {
+            padding: 1rem 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-button {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-full);
+            background: transparent;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-button:hover,
+        .filter-button.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .video-grid {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="main-nav">
+            <a href="home.html" class="nav-link">Home</a>
+            <a href="chat.html" class="nav-link">Chat</a>
+            <a href="videos.html" class="nav-link active">Videos</a>
+            <a href="community.html" class="nav-link">Community</a>
+            <div class="nav-right">
+                <button onclick="handleLogout()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </nav>
+
+        <div class="header">
+            <h1>Motivational Videos</h1>
+            <p>Find inspiration and motivation through our curated collection of videos</p>
+        </div>
+
+        <div class="filter-section">
+            <button class="filter-button active" data-category="all">All</button>
+            <button class="filter-button" data-category="motivation">Motivation</button>
+            <button class="filter-button" data-category="success">Success</button>
+            <button class="filter-button" data-category="mindset">Mindset</button>
+            <button class="filter-button" data-category="leadership">Leadership</button>
+        </div>
+
+        <div class="video-grid">
+            <div class="video-card" data-category="motivation">
+                <div class="video-thumbnail">
+                    <iframe src="https://www.youtube.com/embed/fiEmPNR55ZE" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <span class="video-category">Motivation</span>
+                    <h3 class="video-title">The Power of Positive Thinking</h3>
+                </div>
+            </div>
+
+            <div class="video-card" data-category="success">
+                <div class="video-thumbnail">
+                    <iframe src="https://www.youtube.com/embed/X4nGU4DZUwE" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <span class="video-category">Success</span>
+                    <h3 class="video-title">Keys to Success and Achievement</h3>
+                </div>
+            </div>
+
+            <div class="video-card" data-category="mindset">
+                <div class="video-thumbnail">
+                    <iframe src="https://www.youtube.com/embed/mgmVOuLgFB0" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <span class="video-category">Mindset</span>
+                    <h3 class="video-title">Developing a Growth Mindset</h3>
+                </div>
+            </div>
+
+            <div class="video-card" data-category="leadership">
+                <div class="video-thumbnail">
+                    <iframe src="https://www.youtube.com/embed/UNQhuFL6CWg" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <span class="video-category">Leadership</span>
+                    <h3 class="video-title">Effective Leadership Principles</h3>
+                </div>
+            </div>
+
+            <div class="video-card" data-category="motivation">
+                <div class="video-thumbnail">
+                    <iframe src="https://www.youtube.com/embed/RkaCnfJZXT4" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <span class="video-category">Motivation</span>
+                    <h3 class="video-title">Overcoming Challenges</h3>
+                </div>
+            </div>
+
+            <div class="video-card" data-category="success">
+                <div class="video-thumbnail">
+                    <iframe src="https://www.youtube.com/embed/1rkbeClONf8" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <span class="video-category">Success</span>
+                    <h3 class="video-title">Path to Success</h3>
+                </div>
+            </div>
+
+            <div class="video-card" data-category="mindset">
+                <div class="video-thumbnail">
+                    <iframe src="https://www.youtube.com/embed/ERClHCOF14c" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <span class="video-category">Mindset</span>
+                    <h3 class="video-title">Building Mental Strength</h3>
+                </div>
+            </div>
+
+            <div class="video-card" data-category="leadership">
+                <div class="video-thumbnail">
+                    <iframe src="https://www.youtube.com/embed/26U_seo0a1g" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <span class="video-category">Leadership</span>
+                    <h3 class="video-title">Leadership Excellence</h3>
+                </div>
+            </div>
+
+            <div class="video-card" data-category="motivation">
+                <div class="video-thumbnail">
+                    <iframe src="https://www.youtube.com/embed/AmcGTRdXZeE" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <span class="video-category">Motivation</span>
+                    <h3 class="video-title">Daily Motivation</h3>
+                </div>
+            </div>
+
+            <div class="video-card" data-category="success">
+                <div class="video-thumbnail">
+                    <iframe src="https://www.youtube.com/embed/BsIXkbxrawo" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <span class="video-category">Success</span>
+                    <h3 class="video-title">Success Mindset</h3>
+                </div>
+            </div>
+
+            <div class="video-card" data-category="mindset">
+                <div class="video-thumbnail">
+                    <iframe src="https://www.youtube.com/embed/QTB1YiWxxKU" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <span class="video-category">Mindset</span>
+                    <h3 class="video-title">Positive Mindset Development</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Redirect to login page
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Filter videos by type
+        const filterButtons = document.querySelectorAll('.filter-button');
+        const videoCards = document.querySelectorAll('.video-card');
+
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                // Add active class to clicked button
+                button.classList.add('active');
+
+                const category = button.dataset.category;
+
+                // Show/hide videos based on category
+                videoCards.forEach(card => {
+                    if (category === 'all' || card.dataset.category === category) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

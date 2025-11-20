@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Settings - MindMorph</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .settings-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .settings-header h1 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .settings-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .settings-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-medium);
+            border: 1px solid var(--border-color);
+        }
+
+        .settings-section {
+            margin-bottom: 2rem;
+        }
+
+        .settings-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-label {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .setting-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: 0.3s;
+            border-radius: 26px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .email-input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .email-input-group label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .email-input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            transition: border-color 0.3s ease;
+        }
+
+        .email-input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .time-picker {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .time-picker select {
+            padding: 0.5rem;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .test-section {
+            background: var(--accent-light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .test-button {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .test-button:hover {
+            background: var(--secondary-dark);
+            transform: translateY(-2px);
+        }
+
+        .save-button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .save-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .status-message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .status-message.success {
+            background: var(--success-light);
+            color: var(--success-dark);
+            border: 1px solid var(--success-color);
+        }
+
+        .status-message.error {
+            background: var(--error-light);
+            color: var(--error-dark);
+            border: 1px solid var(--error-color);
+        }
+
+        @media (max-width: 768px) {
+            .settings-container {
+                padding: 1rem;
+            }
+
+            .settings-card {
+                padding: 1.5rem;
+            }
+
+            .setting-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .time-picker {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-brain"></i>
+                <span>MindMorph</span>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="home.html" class="nav-link" title="Dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+                <a href="tasks.html" class="nav-link" title="Manage Tasks">
+                    <i class="fas fa-tasks"></i>
+                    <span>Tasks</span>
+                </a>
+                <a href="progress.html" class="nav-link" title="Track Progress">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Progress</span>
+                </a>
+                <a href="chat.html" class="nav-link" title="AI Chat Support">
+                    <i class="fas fa-comments"></i>
+                    <span>Chat</span>
+                </a>
+                <a href="community.html" class="nav-link" title="Community Support">
+                    <i class="fas fa-users"></i>
+                    <span>Community</span>
+                </a>
+                <a href="profile.html" class="nav-link" title="User Profile">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="email-settings.html" class="nav-link active" title="Email Settings">
+                    <i class="fas fa-envelope"></i>
+                    <span>Email</span>
+                </a>
+            </div>
+
+            <div class="nav-controls">
+                <button id="themeToggle" class="theme-toggle" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="nav-user">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="navUsername">User</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="settings-container">
+            <div class="settings-header">
+                <h1><i class="fas fa-envelope"></i> Email Settings</h1>
+                <p>Configure your notification preferences and email settings</p>
+            </div>
+
+            <div class="settings-card">
+                <div class="settings-section">
+                    <div class="section-title">
+                        <i class="fas fa-at"></i>
+                        Email Configuration
+                    </div>
+                    
+                    <div class="email-input-group">
+                        <label for="emailAddress">Email Address</label>
+                        <input type="email" id="emailAddress" placeholder="your.email@example.com">
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <div class="section-title">
+                        <i class="fas fa-bell"></i>
+                        Notification Preferences
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Enable Email Notifications</div>
+                            <div class="setting-description">Receive email notifications for reminders and updates</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="enableNotifications" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Daily Task Reminders</div>
+                            <div class="setting-description">Get reminded about your pending tasks</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="taskReminders" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Mood Check Reminders</div>
+                            <div class="setting-description">Daily reminders to track your mood</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="moodReminders" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Achievement Notifications</div>
+                            <div class="setting-description">Get notified when you unlock achievements</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="achievementNotifications" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Weekly Progress Reports</div>
+                            <div class="setting-description">Receive weekly summaries of your wellness journey</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="weeklyReports" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <div class="section-title">
+                        <i class="fas fa-clock"></i>
+                        Timing Preferences
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Task Reminder Time</div>
+                            <div class="setting-description">When to receive daily task reminders</div>
+                        </div>
+                        <div class="time-picker">
+                            <select id="taskReminderHour">
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                            <span>:</span>
+                            <select id="taskReminderMinute">
+                                <option value="0">00</option>
+                                <option value="15">15</option>
+                                <option value="30">30</option>
+                                <option value="45">45</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <div class="setting-label">Mood Check Time</div>
+                            <div class="setting-description">When to receive mood check reminders</div>
+                        </div>
+                        <div class="time-picker">
+                            <select id="moodReminderHour">
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                            <span>:</span>
+                            <select id="moodReminderMinute">
+                                <option value="0">00</option>
+                                <option value="15">15</option>
+                                <option value="30">30</option>
+                                <option value="45">45</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <div class="section-title">
+                        <i class="fas fa-flask"></i>
+                        Test Notifications
+                    </div>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                        Test your notification settings to make sure everything is working properly.
+                    </p>
+                    <button id="testNotifications" class="test-button">
+                        <i class="fas fa-paper-plane"></i>
+                        Send Test Notification
+                    </button>
+                </div>
+
+                <button id="saveSettings" class="save-button">
+                    <i class="fas fa-save"></i>
+                    Save Settings
+                </button>
+
+                <div id="statusMessage" class="status-message"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script type="module" src="js/theme.js"></script>
+    <script type="module" src="js/notificationService.js"></script>
+    <script>
+        class EmailSettings {
+            constructor() {
+                this.init();
+                this.loadSettings();
+                this.setupEventListeners();
+            }
+
+            init() {
+                // Populate hour options
+                this.populateHourOptions();
+                
+                // Load user email from auth or storage
+                this.loadUserEmail();
+            }
+
+            populateHourOptions() {
+                const taskHourSelect = document.getElementById('taskReminderHour');
+                const moodHourSelect = document.getElementById('moodReminderHour');
+
+                for (let hour = 0; hour < 24; hour++) {
+                    const option = document.createElement('option');
+                    option.value = hour;
+                    option.textContent = hour.toString().padStart(2, '0');
+                    
+                    taskHourSelect.appendChild(option.cloneNode(true));
+                    moodHourSelect.appendChild(option);
+                }
+
+                // Set default values
+                taskHourSelect.value = '9'; // 9 AM
+                moodHourSelect.value = '19'; // 7 PM
+            }
+
+            async loadUserEmail() {
+                try {
+                    // Try to get from auth system
+                    if (typeof auth !== 'undefined' && auth.currentUser) {
+                        document.getElementById('emailAddress').value = auth.currentUser.email;
+                    } else {
+                        // Fallback to localStorage
+                        const storedEmail = localStorage.getItem('userEmail');
+                        if (storedEmail) {
+                            document.getElementById('emailAddress').value = storedEmail;
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading user email:', error);
+                }
+            }
+
+            loadSettings() {
+                const settings = this.getStoredSettings();
+                
+                // Load toggle states
+                document.getElementById('enableNotifications').checked = settings.enableNotifications;
+                document.getElementById('taskReminders').checked = settings.taskReminders;
+                document.getElementById('moodReminders').checked = settings.moodReminders;
+                document.getElementById('achievementNotifications').checked = settings.achievementNotifications;
+                document.getElementById('weeklyReports').checked = settings.weeklyReports;
+                
+                // Load timing preferences
+                document.getElementById('taskReminderHour').value = settings.taskReminderHour;
+                document.getElementById('taskReminderMinute').value = settings.taskReminderMinute;
+                document.getElementById('moodReminderHour').value = settings.moodReminderHour;
+                document.getElementById('moodReminderMinute').value = settings.moodReminderMinute;
+            }
+
+            getStoredSettings() {
+                const defaultSettings = {
+                    enableNotifications: true,
+                    taskReminders: true,
+                    moodReminders: true,
+                    achievementNotifications: true,
+                    weeklyReports: true,
+                    taskReminderHour: '9',
+                    taskReminderMinute: '0',
+                    moodReminderHour: '19',
+                    moodReminderMinute: '0'
+                };
+
+                try {
+                    const stored = localStorage.getItem('emailSettings');
+                    return stored ? { ...defaultSettings, ...JSON.parse(stored) } : defaultSettings;
+                } catch (error) {
+                    console.error('Error loading settings:', error);
+                    return defaultSettings;
+                }
+            }
+
+            setupEventListeners() {
+                // Save settings button
+                document.getElementById('saveSettings').addEventListener('click', () => {
+                    this.saveSettings();
+                });
+
+                // Test notifications button
+                document.getElementById('testNotifications').addEventListener('click', () => {
+                    this.testNotifications();
+                });
+
+                // Auto-save email address
+                document.getElementById('emailAddress').addEventListener('blur', () => {
+                    const email = document.getElementById('emailAddress').value;
+                    if (email) {
+                        localStorage.setItem('userEmail', email);
+                    }
+                });
+            }
+
+            saveSettings() {
+                try {
+                    const settings = {
+                        enableNotifications: document.getElementById('enableNotifications').checked,
+                        taskReminders: document.getElementById('taskReminders').checked,
+                        moodReminders: document.getElementById('moodReminders').checked,
+                        achievementNotifications: document.getElementById('achievementNotifications').checked,
+                        weeklyReports: document.getElementById('weeklyReports').checked,
+                        taskReminderHour: document.getElementById('taskReminderHour').value,
+                        taskReminderMinute: document.getElementById('taskReminderMinute').value,
+                        moodReminderHour: document.getElementById('moodReminderHour').value,
+                        moodReminderMinute: document.getElementById('moodReminderMinute').value
+                    };
+
+                    // Save to localStorage
+                    localStorage.setItem('emailSettings', JSON.stringify(settings));
+                    
+                    // Save email address
+                    const email = document.getElementById('emailAddress').value;
+                    if (email) {
+                        localStorage.setItem('userEmail', email);
+                    }
+
+                    // Update notification service
+                    if (window.notificationService) {
+                        window.notificationService.setRemindersEnabled(settings.enableNotifications);
+                    }
+
+                    this.showStatusMessage('Settings saved successfully!', 'success');
+                } catch (error) {
+                    console.error('Error saving settings:', error);
+                    this.showStatusMessage('Error saving settings. Please try again.', 'error');
+                }
+            }
+
+            async testNotifications() {
+                const email = document.getElementById('emailAddress').value;
+                
+                if (!email) {
+                    this.showStatusMessage('Please enter your email address first.', 'error');
+                    return;
+                }
+
+                try {
+                    if (window.notificationService) {
+                        await window.notificationService.testNotifications(email);
+                        this.showStatusMessage('Test notifications sent! Check your email and browser notifications.', 'success');
+                    } else {
+                        this.showStatusMessage('Notification service not available.', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error testing notifications:', error);
+                    this.showStatusMessage('Error sending test notifications.', 'error');
+                }
+            }
+
+            showStatusMessage(message, type) {
+                const statusEl = document.getElementById('statusMessage');
+                statusEl.textContent = message;
+                statusEl.className = `status-message ${type}`;
+                statusEl.style.display = 'block';
+
+                // Hide after 5 seconds
+                setTimeout(() => {
+                    statusEl.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new EmailSettings();
+            
+            // Update username display
+            if (typeof auth !== 'undefined' && auth.currentUser) {
+                document.getElementById('navUsername').textContent = auth.currentUser.displayName || 'User';
+            }
+        });
+    </script>
+</body>
+</html>
